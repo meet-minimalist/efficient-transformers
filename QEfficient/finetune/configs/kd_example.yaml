@@ -1,0 +1,104 @@
+# KD (Knowledge Distillation) Configuration Example
+# This configuration demonstrates knowledge distillation training
+
+# Training method
+training_method: "kd"
+
+# KD-specific parameters
+kd_temperature: 4.0  # Temperature for distillation
+kd_alpha: 0.7  # Weight for distillation loss vs task loss
+
+# Student model configuration
+model:
+  name: "meta-llama/Llama-3.2-1B"
+  type: "hf"  # Hugging Face model
+  task_type: "causal_lm"
+  torch_dtype: "float16"
+  use_cache: false
+  attn_implementation: "sdpa"
+
+# Teacher model configuration
+teacher_model:
+  name: "meta-llama/Llama-3.2-7B"  # Larger teacher model
+  type: "hf"
+  task_type: "causal_lm"
+  torch_dtype: "float16"
+  checkpoint_path: "path/to/teacher/checkpoint.pt"  # Optional: load specific weights
+
+# Dataset configuration
+dataset:
+  name: "alpaca_dataset"
+  data_path: "path/to/your/dataset.json"
+  train_split: 0.95
+  val_split: 0.05
+  max_length: 2048
+
+# Optimizer configuration
+optimizer:
+  name: "adamw"
+  lr: 3e-4
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1e-8
+
+# Scheduler configuration
+scheduler:
+  name: "cosine"
+  warmup_steps: 100
+  num_training_steps: 1000
+
+# Loss function configuration
+loss:
+  name: "kl_divergence"
+  temperature: 4.0
+
+# Training parameters
+train_batch_size: 4
+val_batch_size: 4
+num_epochs: 3
+max_train_steps: 1000
+max_eval_steps: 100
+gradient_accumulation_steps: 4
+gradient_checkpointing: true
+context_length: 2048
+
+# Mixed precision
+use_autocast: true
+grad_scaler: true
+
+# Device and distributed training
+device: "qaic"
+enable_ddp: false
+enable_pp: false
+num_pp_stages: 1
+num_workers_dataloader: 4
+
+# Validation
+run_validation: true
+validation_steps: 100
+
+# Logging and saving
+output_dir: "kd_training_results"
+save_model: true
+save_metrics: true
+intermediate_step_save: 500
+log_level: "INFO"
+
+# Convergence
+convergence_counter: 5
+convergence_loss: 1e-4
+
+# PEFT configuration
+use_peft: true
+peft_method: "lora"
+peft_config_file: null
+from_peft_checkpoint: null
+
+# Batching strategy
+batching_strategy: "packing"
+
+# Profiling
+use_profiler: false
+
+# Reproducibility
+seed: 42 

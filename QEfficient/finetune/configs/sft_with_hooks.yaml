@@ -1,0 +1,164 @@
+# SFT Training Configuration with Hooks and Callbacks
+# This configuration demonstrates the use of both callbacks and hooks
+
+training_method: "sft"
+
+# Model configuration
+model:
+  name: "meta-llama/Llama-3.2-1B"
+  type: "hf"
+
+# Dataset configuration
+dataset:
+  name: "alpaca_dataset"
+  data_path: "path/to/alpaca_data.json"
+  max_length: 512
+  train_split: 0.9
+
+# Optimizer configuration
+optimizer:
+  name: "adamw"
+  lr: 3e-4
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+
+# Scheduler configuration
+scheduler:
+  name: "cosine"
+  warmup_steps: 100
+  num_training_steps: 1000
+
+# Loss function configuration
+loss:
+  name: "cross_entropy"
+  temperature: 1.0
+
+# Training configuration
+output_dir: "sft_with_hooks_results"
+train_batch_size: 4
+eval_batch_size: 4
+num_epochs: 3
+max_train_steps: 100
+gradient_accumulation_steps: 2
+max_grad_norm: 1.0
+grad_norm_type: 2.0
+
+# Validation configuration
+run_validation: true
+validation_steps: 1
+eval_steps: 10
+
+# Model saving configuration
+save_model: true
+save_every_n_epochs: 1
+save_best_only: true
+max_checkpoints: 3
+
+# Convergence configuration
+convergence_counter: 5
+convergence_patience: 3
+convergence_min_delta: 1e-4
+convergence_monitor: "val_loss"
+convergence_threshold: 1e-6
+
+# Debug configuration
+debug_mode: true
+trace_every_n_steps: 50
+save_traces: false
+max_traces: 5
+
+# Layer monitoring configuration
+monitor_layers: ["model.layers.0", "model.layers.1", "model.layers.2"]
+monitor_every_n_steps: 25
+track_activations: true
+track_gradients: true
+
+# Memory management configuration
+clear_cache_every_n_steps: 10
+
+# Callbacks configuration
+callbacks:
+  - name: "logging"
+    enabled: true
+    log_every_n_steps: 5
+    log_every_n_epochs: 1
+    log_metrics: true
+    log_gradients: false
+  
+  - name: "checkpoint"
+    enabled: true
+    save_every_n_epochs: 1
+    save_every_n_steps: 0
+    save_best_only: true
+    save_last: true
+    max_checkpoints: 3
+  
+  - name: "convergence"
+    enabled: true
+    patience: 3
+    min_delta: 1e-4
+    monitor: "val_loss"
+    mode: "min"
+    window_size: 5
+    convergence_threshold: 1e-6
+  
+  - name: "max_step"
+    enabled: true
+    max_steps: 100
+    max_epochs: 3
+  
+  - name: "learning_rate"
+    enabled: true
+    log_lr: true
+
+# Hooks configuration
+hooks:
+  - name: "grad_clip"
+    enabled: true
+    max_norm: 1.0
+    norm_type: 2.0
+    clip_gradients: true
+    log_clipping: true
+    clip_every_n_steps: 1
+  
+  - name: "input_tracing"
+    enabled: true
+    trace_every_n_steps: 50
+    save_traces: false
+    trace_dir: null
+    max_traces: 5
+  
+  - name: "memory_management"
+    enabled: true
+    accumulate_gradients: true
+    accumulation_steps: 2
+    clear_cache_every_n_steps: 10
+    memory_monitoring: true
+    optimizer_step_in_backward: false
+  
+  - name: "layer_monitoring"
+    enabled: true
+    monitor_layers: ["model.layers.0", "model.layers.1", "model.layers.2"]
+    monitor_every_n_steps: 25
+    track_activations: true
+    track_gradients: true
+
+# Device and distributed training
+device: "cuda"
+enable_ddp: false
+enable_pp: false
+num_pp_stages: 1
+
+# PEFT configuration
+use_peft: true
+peft_method: "lora"
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.1
+target_modules: ["q_proj", "v_proj"]
+
+# Other settings
+seed: 42
+use_autocast: true
+grad_scaler: "amp"
+from_peft_checkpoint: false 

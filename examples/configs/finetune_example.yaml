@@ -1,0 +1,85 @@
+# Example configuration file for the modular finetuning system
+# This demonstrates how to configure all aspects of training
+
+# Model configuration
+model:
+  name: "meta-llama/Llama-3.2-1B"
+  tokenizer_name: null  # Will use model name
+  torch_dtype: "float16"
+  use_cache: false
+  attn_implementation: "sdpa"
+  device_map: null
+
+# Dataset configuration
+dataset:
+  name: "alpaca_dataset"
+  data_path: "alpaca_data.json"
+  train_split: 0.95
+  val_split: 0.05
+  max_length: 2048
+
+# Optimizer configuration
+optimizer:
+  name: "adamw"
+  lr: 3e-4
+  weight_decay: 0.0
+  betas: [0.9, 0.999]
+  eps: 1e-8
+  amsgrad: false
+
+# Scheduler configuration
+scheduler:
+  name: "step"
+  step_size: 1
+  gamma: 0.85
+
+# Training parameters
+train_batch_size: 1
+val_batch_size: 1
+num_epochs: 1
+max_train_steps: 0  # 0 means unlimited
+max_eval_steps: 0   # 0 means unlimited
+gradient_accumulation_steps: 4
+gradient_checkpointing: false
+context_length: 2048
+
+# Mixed precision
+use_autocast: true
+grad_scaler: true
+
+# Device and distributed training
+device: "qaic"
+enable_ddp: false
+enable_pp: false
+num_pp_stages: 1
+num_workers_dataloader: 1
+
+# Validation
+run_validation: true
+validation_steps: 100
+
+# Logging and saving
+output_dir: "training_results"
+save_model: true
+save_metrics: true
+intermediate_step_save: 1000
+log_level: "INFO"
+
+# Convergence
+convergence_counter: 5
+convergence_loss: 1e-4
+
+# PEFT configuration
+use_peft: true
+peft_method: "lora"
+peft_config_file: null
+from_peft_checkpoint: null
+
+# Batching strategy
+batching_strategy: "packing"
+
+# Profiling
+use_profiler: false
+
+# Reproducibility
+seed: 42 

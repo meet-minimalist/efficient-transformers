@@ -1,0 +1,91 @@
+# Advanced configuration example for the modular finetuning system
+# This demonstrates more sophisticated training setups
+
+# Model configuration
+model:
+  name: "meta-llama/Llama-3.2-1B"
+  tokenizer_name: null
+  torch_dtype: "float16"
+  use_cache: false
+  attn_implementation: "sdpa"
+  device_map: "auto"
+
+# Dataset configuration
+dataset:
+  name: "gsm8k_dataset"
+  data_path: "gsm8k_data.json"
+  train_split: 0.9
+  val_split: 0.1
+  max_length: 4096
+
+# Optimizer configuration - Using Lion optimizer
+optimizer:
+  name: "lion"
+  lr: 1e-4
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+
+# Scheduler configuration - Using custom cosine with warmup
+scheduler:
+  name: "custom_cosine"
+  warmup_steps: 100
+  total_steps: 10000
+  min_lr: 1e-6
+
+# Training parameters
+train_batch_size: 2
+val_batch_size: 2
+num_epochs: 3
+max_train_steps: 10000
+max_eval_steps: 100
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+context_length: 4096
+
+# Mixed precision
+use_autocast: true
+grad_scaler: true
+
+# Device and distributed training
+device: "cuda"
+enable_ddp: true
+enable_pp: false
+num_pp_stages: 1
+num_workers_dataloader: 4
+
+# Validation
+run_validation: true
+validation_steps: 50
+
+# Logging and saving
+output_dir: "advanced_training_results"
+save_model: true
+save_metrics: true
+intermediate_step_save: 500
+log_level: "DEBUG"
+
+# Convergence
+convergence_counter: 10
+convergence_loss: 1e-5
+
+# PEFT configuration
+use_peft: true
+peft_method: "lora"
+peft_config_file: "lora_config.yaml"
+from_peft_checkpoint: null
+
+# Batching strategy
+batching_strategy: "dynamic_padding"
+
+# Profiling
+use_profiler: true
+
+# Reproducibility
+seed: 12345
+
+# Additional parameters
+extra_params:
+  # Custom parameters for specific components
+  custom_metric: "perplexity"
+  early_stopping_patience: 5
+  model_parallel_size: 1 
